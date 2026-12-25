@@ -105,12 +105,12 @@ stay English.
   has several or the machine itself changed), `state <name>`, `initial`,
   `final <name>`, `choice <name>`, `terminate`, `shallow history`,
   `deep history`, `entry point <name>`, `exit point <name>`,
-  `submachine <name> -> <machine>`, `region <name>`, `comment`,
+  `submachine <name> -> <machine>`, `region` (one of several), `comment`,
   `formal comment <name>`, `transition <source> -> <target> [<trigger>]`
   (without the brackets for a transition with no trigger),
   `link <comment> -> <element>`, `meta`. A name the document repeats gets the
   id: `state Idle (n7)`.
-* The lines of an element, a level deeper: `entry:`, `exit:`, an internal
+* The lines of an element, a level deeper: `entry:`, `exit:`, `do:`, an internal
   transition `<trigger> [<guard>]: <behaviour>`, `guard:`, `do:`,
   `propagation:`, `in: <parent>` (the element moved), `color:`, `text:` (a
   comment), `<name>: <value>` (meta); with `--geometry` also `at:`,

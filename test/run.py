@@ -331,6 +331,38 @@ def diffs():
     return failed
 
 
+def regions():
+    """The do activity and the regions in the diff; the failures."""
+    import CyberiadaML as cml  # pylint: disable=import-outside-toplevel
+    if not hasattr(cml, 'actionDo'):
+        print('skipped the regions: no CyberiadaML 1.3')
+        return 0
+    failed = 0
+    repo = Repo()
+    try:
+        diagram = cml.Document()
+        machine = diagram.new_state_machine('Light')
+        state = diagram.new_state(machine, 'Work', cml.Action(cml.actionDo, 'spin()'))
+        for name in ('Left', 'Right'):
+            diagram.new_state(diagram.new_region(state), name)
+        path = os.path.join(repo.tmp, 'regions.graphml')
+        document = repo.put(DIAGRAM, write_text(path, diagram.encode()))
+        repo.commit()
+        code, out, err = hsm_git(repo, 'diff', document)
+        failed += report('no changes with the regions', code == EXIT_OK and
+                         out.splitlines()[-1] == 'no changes since HEAD', out + err)
+        state.set_actions([cml.Action(cml.actionDo, 'blink()')])
+        diagram.new_state(diagram.new_region(state), 'Middle')
+        repo.put(DIAGRAM, write_text(path, diagram.encode()))
+        code, out, err = hsm_git(repo, 'diff', document)
+        failed += report('the do activity and a new region', code == EXIT_OK and
+                         '-   do: spin()' in out and '+   do: blink()' in out and
+                         '+   region' in out and '+     state Middle' in out, out + err)
+    finally:
+        repo.cleanup()
+    return failed
+
+
 def guards():
     """A guard written over lines keeps the marks of the diff; the failures."""
     failed = 0
@@ -434,7 +466,7 @@ def main():
         return SKIP
     failed = actions() + revisions() + indexes() + texts() + histories() + messages()
     if binding_diff():
-        failed += diffs() + guards() + textconvs()
+        failed += diffs() + regions() + guards() + textconvs()
     else:
         print('skipped the diff: no CyberiadaML with Document.diff')
     return 1 if failed else 0

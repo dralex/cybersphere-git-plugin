@@ -124,6 +124,8 @@ class Side:
             types.elementTerminate: 'terminate', types.elementShallowHistory: 'shallow history',
             types.elementDeepHistory: 'deep history', types.elementEntryPoint: 'entry point',
             types.elementExitPoint: 'exit point', types.elementTransition: 'transition'}
+        if hasattr(types, 'elementRegion'):
+            self.words[types.elementRegion] = 'region'
         self.counts = {}
         for ident in ids:
             element = self.element(ident)
@@ -132,7 +134,7 @@ class Side:
                 self.counts[key] = self.counts.get(key, 0) + 1
 
     def element(self, ident):
-        """The element of the id, None for a region or a missing id."""
+        """The element of the id, None for the only region of a state or a missing id."""
         return self.document.find_element_by_id(ident) if ident else None
 
     def key(self, element):
@@ -188,6 +190,8 @@ class Side:
                     prefix = 'entry: '
                 elif action.get_type() == types.actionExit:
                     prefix = 'exit: '
+                elif action.get_type() != types.actionTransition:
+                    prefix = 'do: '
                 else:
                     prefix = action.get_trigger()
                     if action.get_guard():
@@ -363,7 +367,7 @@ class Writer:
         side = self.new if entry.second else self.old
         element = side.element(entry.second or entry.first)
         if element is None:
-            return    # a region: its state shows the change
+            return    # the only region: its state shows the change
         for outer in side.ancestors(element):
             if (side is self.new, outer.get_id()) not in shown:
                 shown.add((side is self.new, outer.get_id()))
